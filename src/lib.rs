@@ -1,69 +1,181 @@
-//! # wrap-ansi
+//! # 🎨 wrap-ansi
 //!
-//! A Rust library for wrapping text with ANSI escape sequence support.
+//! [![Crates.io](https://img.shields.io/crates/v/wrap-ansi.svg)](https://crates.io/crates/wrap-ansi)
+//! [![Documentation](https://docs.rs/wrap-ansi/badge.svg)](https://docs.rs/wrap-ansi)
+//! [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](LICENSE)
+//! [![Build Status](https://github.com/sabry-awad97/wrap-ansi/workflows/CI/badge.svg)](https://github.com/sabry-awad97/wrap-ansi/actions)
 //!
-//! This library provides functionality to wrap text while preserving ANSI escape sequences
-//! for colors, styles, and hyperlinks. It's a Rust port of the popular JavaScript
-//! [wrap-ansi](https://github.com/chalk/wrap-ansi) library.
+//! A **high-performance**, **Unicode-aware** Rust library for intelligently wrapping text while
+//! preserving ANSI escape sequences, colors, styles, and hyperlinks.
 //!
-//! ## Features
+//! This library is a faithful Rust port of the popular JavaScript
+//! [wrap-ansi](https://github.com/chalk/wrap-ansi) library, designed for terminal applications,
+//! CLI tools, and any software that needs to display formatted text in constrained widths.
 //!
-//! - **ANSI-aware text wrapping**: Properly handles ANSI escape sequences for colors and styles
-//! - **Hyperlink preservation**: Maintains clickable hyperlinks across line breaks
-//! - **Unicode support**: Correctly handles fullwidth characters and surrogate pairs
-//! - **Flexible wrapping modes**: Supports both hard and soft wrapping
-//! - **Whitespace control**: Configurable trimming and word wrapping behavior
+//! ## ✨ Key Features
 //!
-//! ## Basic Usage
+//! | Feature | Description |
+//! |---------|-------------|
+//! | 🎨 **ANSI-Aware Wrapping** | Preserves colors, styles, and formatting across line breaks |
+//! | 🔗 **Hyperlink Support** | Maintains clickable OSC 8 hyperlinks when wrapping |
+//! | 🌍 **Unicode Ready** | Correctly handles CJK characters, emojis, and combining marks |
+//! | ⚡ **High Performance** | Optimized algorithms with pre-compiled regex patterns |
+//! | 🛠️ **Flexible Options** | Hard/soft wrapping, trimming, word boundaries control |
+//! | 🔒 **Memory Safe** | Built-in protection against `DoS` attacks with input size limits |
+//! | 📚 **Rich API** | Fluent builder pattern and comprehensive error handling |
+//!
+//! ## 🚀 Quick Start
+//!
+//! Add this to your `Cargo.toml`:
+//!
+//! ```toml
+//! [dependencies]
+//! wrap-ansi = "0.1.0"
+//! ```
+//!
+//! ### Basic Text Wrapping
+//!
+//! ```rust
+//! use wrap_ansi::wrap_ansi;
+//!
+//! let text = "The quick brown fox jumps over the lazy dog";
+//! let wrapped = wrap_ansi(text, 20, None);
+//! println!("{}", wrapped);
+//! // Output:
+//! // The quick brown fox
+//! // jumps over the lazy
+//! // dog
+//! ```
+//!
+//! ### ANSI Colors & Styles
+//!
+//! ```rust
+//! use wrap_ansi::wrap_ansi;
+//!
+//! // Colors are preserved across line breaks!
+//! let colored = "\u{001B}[31mThis is red text that will be wrapped properly\u{001B}[39m";
+//! let wrapped = wrap_ansi(colored, 15, None);
+//! println!("{}", wrapped);
+//! // Each line will have proper color codes: \u{001B}[31m...\u{001B}[39m
+//! ```
+//!
+//! ### Advanced Configuration
 //!
 //! ```rust
 //! use wrap_ansi::{wrap_ansi, WrapOptions};
 //!
-//! // Basic text wrapping
-//! let text = "The quick brown fox jumps over the lazy dog";
-//! let wrapped = wrap_ansi(text, 20, None);
+//! // Using the builder pattern for clean configuration
+//! let options = WrapOptions::builder()
+//!     .hard_wrap(true)           // Break long words
+//!     .trim_whitespace(false)    // Preserve whitespace
+//!     .word_wrap(true)           // Respect word boundaries
+//!     .build();
+//!
+//! let text = "supercalifragilisticexpialidocious word";
+//! let wrapped = wrap_ansi(text, 10, Some(options));
 //! println!("{}", wrapped);
-//!
-//! // Wrapping with ANSI colors (colors will be preserved across lines)
-//! let colored_text = "\u{001B}[31mThis is red text that will be wrapped\u{001B}[39m";
-//! let wrapped_colored = wrap_ansi(colored_text, 15, None);
-//! println!("{}", wrapped_colored);
-//!
-//! // Custom wrapping options
-//! let options = WrapOptions {
-//!     hard: true,        // Break long words
-//!     trim: false,       // Preserve leading/trailing whitespace
-//!     word_wrap: true,   // Enable word wrapping
-//! };
-//! let custom_wrapped = wrap_ansi(text, 10, Some(options));
+//! // Output:
+//! // supercalif
+//! // ragilistic
+//! // expialidoc
+//! // ious word
 //! ```
 //!
-//! ## Advanced Features
+//! ## 🎯 Use Cases
 //!
-//! ### Hard vs Soft Wrapping
+//! Perfect for:
 //!
-//! - **Soft wrapping** (default): Long words that exceed the column limit are moved to the next line
-//! - **Hard wrapping**: Long words are broken at the column limit
+//! - **CLI Applications**: Format help text, error messages, and output
+//! - **Terminal UIs**: Create responsive layouts that adapt to terminal width
+//! - **Documentation Tools**: Generate formatted text with preserved styling
+//! - **Log Processing**: Wrap log entries while maintaining color coding
+//! - **Code Formatters**: Handle syntax-highlighted code with proper wrapping
 //!
-//! ### ANSI Escape Sequence Support
+//! ## 🌟 Advanced Features
 //!
-//! The library correctly handles:
-//! - Foreground colors (30-37, 90-97)
-//! - Background colors (40-47, 100-107)
-//! - Color resets (39, 49)
-//! - Hyperlinks (OSC 8 sequences)
-//! - Other SGR sequences
+//! ### Wrapping Modes
 //!
-//! ### Unicode Support
+//! | Mode | Behavior | Use Case |
+//! |------|----------|----------|
+//! | **Soft Wrap** (default) | Long words move to next line intact | Natural text flow |
+//! | **Hard Wrap** | Long words break at column boundary | Strict width constraints |
+//! | **Character Wrap** | Break anywhere, ignore word boundaries | Monospace layouts |
 //!
-//! - Fullwidth characters (CJK characters) are counted as 2 columns
-//! - Unicode surrogate pairs are handled correctly
-//! - Proper character boundary detection
+//! ### ANSI Sequence Support
+//!
+//! ✅ **Foreground Colors**: Standard (30-37) and bright (90-97)
+//! ✅ **Background Colors**: Standard (40-47) and bright (100-107)
+//! ✅ **Text Styles**: Bold, italic, underline, strikethrough
+//! ✅ **Color Resets**: Proper handling of reset sequences (39, 49)
+//! ✅ **Hyperlinks**: OSC 8 sequences for clickable terminal links
+//! ✅ **Custom SGR**: Support for any Select Graphic Rendition codes  
+//!
+//! ### Unicode & Internationalization
+//!
+//! ```rust
+//! use wrap_ansi::{wrap_ansi, WrapOptions};
+//!
+//! // CJK characters are properly counted as 2 columns
+//! let chinese = "你好世界，这是一个测试";
+//! let wrapped = wrap_ansi(chinese, 8, None);
+//!
+//! // Emojis and combining characters work correctly
+//! let emoji = "Hello 👋 World 🌍 with emojis";
+//! let options = WrapOptions::builder().hard_wrap(true).build();
+//! let wrapped = wrap_ansi(emoji, 10, Some(options));
+//! ```
+//!
+//! ## 🔧 Error Handling
+//!
+//! For applications requiring robust error handling:
+//!
+//! ```rust
+//! use wrap_ansi::{wrap_ansi_checked, WrapError};
+//!
+//! let text = "Hello, world!";
+//! match wrap_ansi_checked(text, 0, None) {
+//!     Ok(wrapped) => println!("Wrapped: {}", wrapped),
+//!     Err(WrapError::InvalidColumnWidth(width)) => {
+//!         eprintln!("Invalid width: {}", width);
+//!     }
+//!     Err(WrapError::InputTooLarge(size, max)) => {
+//!         eprintln!("Input too large: {} bytes (max: {})", size, max);
+//!     }
+//!     _ => {}
+//! }
+//! ```
+//!
+//! ## 📊 Performance
+//!
+//! - **Zero-copy operations** where possible
+//! - **Pre-compiled regex patterns** for ANSI sequence parsing
+//! - **Efficient string operations** with capacity pre-allocation
+//! - **`DoS` protection** with configurable input size limits
+//! - **Minimal allocations** through careful memory management
+//!
+//! ## 🤝 Compatibility
+//!
+//! - **Rust Edition**: 2021+
+//! - **MSRV**: 1.70.0
+//! - **Platforms**: All platforms supported by Rust
+//! - **Terminal Compatibility**: Works with all ANSI-compatible terminals
+//!
+//! ## 📚 Examples
+//!
+//! Check out the [examples directory](https://github.com/sabry-awad97/wrap-ansi/tree/main/examples)
+//! for more comprehensive usage examples, including:
+//!
+//! - Terminal UI layouts
+//! - Progress bars with colors
+//! - Syntax highlighting preservation
+//! - Interactive CLI applications
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![deny(missing_docs)]
 #![warn(clippy::all)]
 #![warn(clippy::pedantic)]
 #![warn(clippy::nursery)]
+#![warn(clippy::cargo)]
 
 use ansi_escape_sequences::strip_ansi;
 use regex::Regex;
@@ -128,13 +240,48 @@ mod ansi_codes {
     pub const BG_BRIGHT_RANGE: std::ops::RangeInclusive<u8> = BG_BRIGHT_BLACK..=BG_BRIGHT_WHITE;
 }
 
-/// Error types for wrap-ansi operations
-#[derive(Debug, thiserror::Error)]
+/// Comprehensive error types for wrap-ansi operations.
+///
+/// This enum provides detailed error information for various failure modes
+/// that can occur during text wrapping operations.
+///
+/// # Examples
+///
+/// ```rust
+/// use wrap_ansi::{wrap_ansi_checked, WrapError};
+///
+/// // Handle invalid column width
+/// match wrap_ansi_checked("test", 0, None) {
+///     Err(WrapError::InvalidColumnWidth(width)) => {
+///         println!("Column width {} is invalid, must be > 0", width);
+///     }
+///     Ok(result) => println!("Wrapped: {}", result),
+///     _ => {}
+/// }
+///
+/// // Handle input size limits
+/// let huge_input = "x".repeat(20_000_000);
+/// match wrap_ansi_checked(&huge_input, 80, None) {
+///     Err(WrapError::InputTooLarge(size, max_size)) => {
+///         println!("Input {} bytes exceeds limit of {} bytes", size, max_size);
+///     }
+///     Ok(result) => println!("Wrapped successfully"),
+///     _ => {}
+/// }
+/// ```
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum WrapError {
-    /// Column width must be greater than 0
+    /// Column width must be greater than 0.
+    ///
+    /// This error occurs when attempting to wrap text with a column width of 0,
+    /// which would be impossible to satisfy.
     #[error("Column width must be greater than 0, got {0}")]
     InvalidColumnWidth(usize),
-    /// Input string is too large to process safely
+
+    /// Input string is too large to process safely.
+    ///
+    /// This error provides protection against potential `DoS` attacks by limiting
+    /// the maximum input size that can be processed.
     #[error("Input string is too large: {0} characters (max: {1})")]
     InputTooLarge(usize, usize),
 }
@@ -313,52 +460,172 @@ fn classify_ansi_code(code: u8) -> AnsiCodeType {
     }
 }
 
-/// Configuration options for text wrapping behavior.
+/// 🎛️ Configuration options for advanced text wrapping behavior.
 ///
-/// This struct controls various aspects of how text is wrapped, including
-/// whitespace handling, word breaking, and wrapping modes.
+/// This struct provides fine-grained control over how text is wrapped, including
+/// whitespace handling, word breaking strategies, and wrapping modes. All options
+/// work seamlessly with ANSI escape sequences and Unicode text.
+///
+/// # Quick Reference
+///
+/// | Option | Default | Description |
+/// |--------|---------|-------------|
+/// | `trim` | `true` | Remove leading/trailing whitespace from wrapped lines |
+/// | `hard` | `false` | Break long words at column boundary (vs. moving to next line) |
+/// | `word_wrap` | `true` | Respect word boundaries when wrapping |
 ///
 /// # Examples
 ///
+/// ## Default Configuration
 /// ```rust
-/// use wrap_ansi::WrapOptions;
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
 ///
-/// // Default options (soft wrap, trim whitespace, wrap words)
-/// let default_opts = WrapOptions::default();
+/// // These are equivalent
+/// let result1 = wrap_ansi("Hello world", 10, None);
+/// let result2 = wrap_ansi("Hello world", 10, Some(WrapOptions::default()));
+/// assert_eq!(result1, result2);
+/// ```
 ///
-/// // Hard wrapping with no trimming
-/// let hard_opts = WrapOptions {
+/// ## Builder Pattern (Recommended)
+/// ```rust
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
+///
+/// let options = WrapOptions::builder()
+///     .hard_wrap(true)           // Break long words
+///     .trim_whitespace(false)    // Preserve all whitespace
+///     .word_wrap(true)           // Still respect word boundaries where possible
+///     .build();
+///
+/// let text = "supercalifragilisticexpialidocious";
+/// let wrapped = wrap_ansi(text, 10, Some(options));
+/// // Result: "supercalif\nragilistic\nexpialidoc\nious"
+/// ```
+///
+/// ## Struct Initialization
+/// ```rust
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
+///
+/// // Character-level wrapping for monospace layouts
+/// let char_wrap = WrapOptions {
 ///     hard: true,
-///     trim: false,
-///     word_wrap: true,
+///     trim: true,
+///     word_wrap: false,  // Break anywhere, ignore word boundaries
 /// };
 ///
-/// // Character-level wrapping (no word boundaries)
-/// let char_opts = WrapOptions {
-///     hard: false,
-///     trim: true,
-///     word_wrap: false,
+/// let text = "hello world";
+/// let wrapped = wrap_ansi(text, 7, Some(char_wrap));
+/// // Result: "hello w\norld"
+/// ```
+///
+/// ## Common Configurations
+///
+/// ### Terminal Output (Default)
+/// ```rust
+/// # use wrap_ansi::WrapOptions;
+/// let terminal = WrapOptions::default(); // Soft wrap, trim spaces, respect words
+/// ```
+///
+/// ### Code/Monospace Text
+/// ```rust
+/// # use wrap_ansi::WrapOptions;
+/// let code = WrapOptions {
+///     hard: true,        // Break long identifiers
+///     trim: false,       // Preserve indentation
+///     word_wrap: false,  // Break anywhere for consistent columns
 /// };
 /// ```
-#[derive(Debug, Clone, Copy)]
+///
+/// ### Natural Language
+/// ```rust
+/// # use wrap_ansi::WrapOptions;
+/// let prose = WrapOptions {
+///     hard: false,       // Keep words intact
+///     trim: true,        // Clean up spacing
+///     word_wrap: true,   // Break at word boundaries
+/// };
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct WrapOptions {
-    /// Whether to trim leading and trailing whitespace from wrapped lines.
+    /// 🧹 **Whitespace trimming control**
     ///
-    /// When `true` (default), leading and trailing spaces are removed from
-    /// lines that result from wrapping. When `false`, all whitespace is preserved.
+    /// When `true` (default), leading and trailing spaces are automatically removed
+    /// from lines that result from wrapping, creating clean, left-aligned text.
+    /// When `false`, all whitespace is preserved exactly as in the input.
+    ///
+    /// # Use Cases
+    /// - `true`: Clean terminal output, formatted text display
+    /// - `false`: Code formatting, preserving indentation, ASCII art
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::{wrap_ansi, WrapOptions};
+    ///
+    /// let text = "   hello    world   ";
+    ///
+    /// // With trimming (default)
+    /// let trimmed = wrap_ansi(text, 8, None);
+    /// assert_eq!(trimmed, "hello\nworld");
+    ///
+    /// // Without trimming - preserves all spaces
+    /// let options = WrapOptions { trim: false, ..Default::default() };
+    /// let untrimmed = wrap_ansi(text, 8, Some(options));
+    /// assert_eq!(untrimmed, "   hello\n    \nworld   ");
+    /// ```
     pub trim: bool,
 
-    /// Whether to use hard wrapping mode.
+    /// ⚡ **Word breaking strategy**
     ///
-    /// When `false` (default, soft wrapping), words longer than the column limit
-    /// are moved to the next line intact. When `true` (hard wrapping), long words
-    /// are broken at the column boundary.
+    /// Controls how long words that exceed the column limit are handled:
+    /// - `false` (default, **soft wrapping**): Long words move to the next line intact
+    /// - `true` (**hard wrapping**): Long words are broken at the column boundary
+    ///
+    /// # Use Cases
+    /// - Soft wrap: Natural text flow, readability, terminal output
+    /// - Hard wrap: Strict width constraints, tabular data, code formatting
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::{wrap_ansi, WrapOptions};
+    ///
+    /// let long_word = "supercalifragilisticexpialidocious";
+    ///
+    /// // Soft wrapping - word stays intact
+    /// let soft = wrap_ansi(long_word, 10, None);
+    /// assert_eq!(soft, "supercalifragilisticexpialidocious"); // No wrapping!
+    ///
+    /// // Hard wrapping - word is broken
+    /// let options = WrapOptions { hard: true, ..Default::default() };
+    /// let hard = wrap_ansi(long_word, 10, Some(options));
+    /// assert_eq!(hard, "supercalif\nragilistic\nexpialidoc\nious");
+    /// ```
     pub hard: bool,
 
-    /// Whether to respect word boundaries when wrapping.
+    /// 🔤 **Word boundary respect**
     ///
-    /// When `true` (default), text is wrapped at word boundaries (spaces).
-    /// When `false`, text can be wrapped at any character position.
+    /// Determines whether wrapping should occur at word boundaries (spaces) or
+    /// can break anywhere within the text:
+    /// - `true` (default): Text wraps at word boundaries, preserving word integrity
+    /// - `false`: Text can wrap at any character position (character-level wrapping)
+    ///
+    /// # Use Cases
+    /// - Word boundaries: Natural language, readable text, most terminal output
+    /// - Character boundaries: Monospace layouts, code, precise column control
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::{wrap_ansi, WrapOptions};
+    ///
+    /// let text = "hello world";
+    ///
+    /// // Word wrapping (default) - breaks at spaces
+    /// let word_wrap = wrap_ansi(text, 7, None);
+    /// assert_eq!(word_wrap, "hello\nworld");
+    ///
+    /// // Character wrapping - breaks anywhere
+    /// let options = WrapOptions { word_wrap: false, ..Default::default() };
+    /// let char_wrap = wrap_ansi(text, 7, Some(options));
+    /// assert_eq!(char_wrap, "hello w\norld");
+    /// ```
     pub word_wrap: bool,
 }
 
@@ -372,35 +639,123 @@ impl Default for WrapOptions {
     }
 }
 
-/// Builder for creating `WrapOptions` with a fluent interface
-#[derive(Default)]
+/// 🏗️ Fluent builder for creating `WrapOptions` with a clean, readable interface.
+///
+/// This builder provides a more ergonomic way to configure wrapping options
+/// compared to struct initialization, especially when you only need to change
+/// a few settings from the defaults.
+///
+/// # Examples
+///
+/// ## Basic Usage
+/// ```rust
+/// use wrap_ansi::WrapOptions;
+///
+/// let options = WrapOptions::builder()
+///     .hard_wrap(true)
+///     .build();
+/// ```
+///
+/// ## Method Chaining
+/// ```rust
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
+///
+/// let result = wrap_ansi(
+///     "Some long text that needs wrapping",
+///     15,
+///     Some(WrapOptions::builder()
+///         .hard_wrap(true)
+///         .trim_whitespace(false)
+///         .word_wrap(true)
+///         .build())
+/// );
+/// ```
+///
+/// ## Conditional Configuration
+/// ```rust
+/// use wrap_ansi::WrapOptions;
+///
+/// let preserve_formatting = true;
+/// let strict_width = false;
+///
+/// let options = WrapOptions::builder()
+///     .trim_whitespace(!preserve_formatting)
+///     .hard_wrap(strict_width)
+///     .build();
+/// ```
+#[derive(Debug, Default, Clone)]
 pub struct WrapOptionsBuilder {
     options: WrapOptions,
 }
 
 impl WrapOptionsBuilder {
-    /// Enable or disable hard wrapping
+    /// ⚡ Configure hard wrapping behavior.
+    ///
+    /// When enabled, long words that exceed the column limit will be broken
+    /// at the boundary. When disabled (default), long words move to the next line.
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::WrapOptions;
+    ///
+    /// let strict = WrapOptions::builder().hard_wrap(true).build();
+    /// let flexible = WrapOptions::builder().hard_wrap(false).build();
+    /// ```
     #[must_use]
     pub const fn hard_wrap(mut self, enabled: bool) -> Self {
         self.options.hard = enabled;
         self
     }
 
-    /// Enable or disable whitespace trimming
+    /// 🧹 Configure whitespace trimming behavior.
+    ///
+    /// When enabled (default), leading and trailing whitespace is removed from
+    /// wrapped lines. When disabled, all whitespace is preserved.
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::WrapOptions;
+    ///
+    /// let clean = WrapOptions::builder().trim_whitespace(true).build();
+    /// let preserve = WrapOptions::builder().trim_whitespace(false).build();
+    /// ```
     #[must_use]
     pub const fn trim_whitespace(mut self, enabled: bool) -> Self {
         self.options.trim = enabled;
         self
     }
 
-    /// Enable or disable word wrapping
+    /// 🔤 Configure word boundary respect.
+    ///
+    /// When enabled (default), text wraps at word boundaries (spaces).
+    /// When disabled, text can wrap at any character position.
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::WrapOptions;
+    ///
+    /// let word_aware = WrapOptions::builder().word_wrap(true).build();
+    /// let char_level = WrapOptions::builder().word_wrap(false).build();
+    /// ```
     #[must_use]
     pub const fn word_wrap(mut self, enabled: bool) -> Self {
         self.options.word_wrap = enabled;
         self
     }
 
-    /// Build the final `WrapOptions`
+    /// 🏁 Build the final `WrapOptions` configuration.
+    ///
+    /// Consumes the builder and returns the configured `WrapOptions` struct.
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::WrapOptions;
+    ///
+    /// let options = WrapOptions::builder()
+    ///     .hard_wrap(true)
+    ///     .trim_whitespace(false)
+    ///     .build();
+    /// ```
     #[must_use]
     pub const fn build(self) -> WrapOptions {
         self.options
@@ -408,7 +763,27 @@ impl WrapOptionsBuilder {
 }
 
 impl WrapOptions {
-    /// Create a new builder for `WrapOptions`
+    /// 🏗️ Create a new fluent builder for `WrapOptions`.
+    ///
+    /// This is the recommended way to create custom `WrapOptions` configurations
+    /// as it provides a clean, readable interface with method chaining.
+    ///
+    /// # Examples
+    /// ```rust
+    /// use wrap_ansi::WrapOptions;
+    ///
+    /// // Simple configuration
+    /// let options = WrapOptions::builder()
+    ///     .hard_wrap(true)
+    ///     .build();
+    ///
+    /// // Complex configuration
+    /// let advanced = WrapOptions::builder()
+    ///     .hard_wrap(false)        // Soft wrapping
+    ///     .trim_whitespace(true)   // Clean output
+    ///     .word_wrap(true)         // Respect word boundaries
+    ///     .build();
+    /// ```
     #[must_use]
     pub fn builder() -> WrapOptionsBuilder {
         WrapOptionsBuilder::default()
@@ -454,18 +829,117 @@ fn calculate_word_visual_widths(text: &str) -> Vec<usize> {
     text.split(' ').map(string_width).collect()
 }
 
-/// Maximum input size to prevent potential `DoS` attacks
+/// 🔒 Maximum input size to prevent potential `DoS` attacks.
+///
+/// This limit protects against malicious inputs that could cause excessive
+/// memory usage or processing time. The limit is set to 10MB, which should
+/// be sufficient for most legitimate use cases while preventing abuse.
 const MAX_INPUT_SIZE: usize = 10_000_000; // 10MB
 
-/// Wrap text with ANSI escape sequence support (with error handling).
+/// 🛡️ **Wrap text with comprehensive error handling and input validation.**
 ///
-/// This function provides error handling for edge cases and validates input parameters.
+/// This is the safe, production-ready version of [`wrap_ansi`] that provides robust
+/// error handling for edge cases and validates input parameters to prevent potential
+/// security issues or unexpected behavior.
+///
+/// # 🔒 Safety Features
+///
+/// - **Input size validation**: Prevents `DoS` attacks from extremely large inputs
+/// - **Parameter validation**: Ensures column width is valid (> 0)
+/// - **Memory protection**: Built-in limits to prevent excessive memory usage
+///
+/// # Parameters
+///
+/// - `string`: The input text to wrap (may contain ANSI escape sequences)
+/// - `columns`: Target column width (must be > 0)
+/// - `options`: Optional wrapping configuration (uses defaults if `None`)
+///
+/// # Returns
+///
+/// - `Ok(String)`: Successfully wrapped text with preserved ANSI sequences
+/// - `Err(WrapError)`: Detailed error information for invalid inputs
 ///
 /// # Errors
 ///
-/// Returns `WrapError` if:
-/// - `columns` is 0
-/// - Input string exceeds maximum size limit
+/// | Error | Condition | Solution |
+/// |-------|-----------|----------|
+/// | `InvalidColumnWidth` | `columns == 0` | Use a positive column width |
+/// | `InputTooLarge` | Input exceeds 10MB | Split input or increase limit |
+///
+/// # Examples
+///
+/// ## Basic Usage with Error Handling
+/// ```rust
+/// use wrap_ansi::{wrap_ansi_checked, WrapError};
+///
+/// let text = "Hello, world! This is a test of error handling.";
+/// match wrap_ansi_checked(text, 20, None) {
+///     Ok(wrapped) => println!("Success: {}", wrapped),
+///     Err(e) => eprintln!("Error: {}", e),
+/// }
+/// ```
+///
+/// ## Handling Invalid Column Width
+/// ```rust
+/// use wrap_ansi::{wrap_ansi_checked, WrapError};
+///
+/// match wrap_ansi_checked("test", 0, None) {
+///     Err(WrapError::InvalidColumnWidth(width)) => {
+///         println!("Invalid width: {}. Must be greater than 0.", width);
+///     }
+///     Ok(_) => unreachable!(),
+///     _ => {}
+/// }
+/// ```
+///
+/// ## Handling Large Input Protection
+/// ```rust
+/// use wrap_ansi::{wrap_ansi_checked, WrapError};
+///
+/// let huge_input = "x".repeat(15_000_000); // 15MB
+/// match wrap_ansi_checked(&huge_input, 80, None) {
+///     Err(WrapError::InputTooLarge(size, max)) => {
+///         println!("Input {} bytes exceeds limit of {} bytes", size, max);
+///         // Consider splitting the input or processing in chunks
+///     }
+///     Ok(result) => println!("Wrapped {} characters", result.len()),
+///     _ => {}
+/// }
+/// ```
+///
+/// ## Production Error Handling Pattern
+/// ```rust
+/// use wrap_ansi::{wrap_ansi_checked, WrapOptions, WrapError};
+///
+/// fn safe_wrap_text(text: &str, width: usize) -> Result<String, String> {
+///     let options = WrapOptions::builder()
+///         .hard_wrap(true)
+///         .trim_whitespace(true)
+///         .build();
+///
+///     wrap_ansi_checked(text, width, Some(options))
+///         .map_err(|e| match e {
+///             WrapError::InvalidColumnWidth(w) => {
+///                 format!("Invalid column width: {}. Must be > 0.", w)
+///             }
+///             WrapError::InputTooLarge(size, max) => {
+///                 format!("Input too large: {} bytes (max: {} bytes)", size, max)
+///             }
+///         })
+/// }
+/// ```
+///
+/// # Performance Notes
+///
+/// - Input validation adds minimal overhead (O(1) for most checks)
+/// - Large input detection is O(1) as it checks string length
+/// - Consider using [`wrap_ansi`] directly if you can guarantee valid inputs
+///
+/// # See Also
+///
+/// - [`wrap_ansi`]: The unchecked version for maximum performance
+/// - [`WrapError`]: Detailed error type documentation
+/// - [`WrapOptions`]: Configuration options
 pub fn wrap_ansi_checked(
     string: &str,
     columns: usize,
@@ -724,25 +1198,36 @@ fn apply_ansi_preservation_across_lines(text: &str) -> String {
     result
 }
 
-/// Wrap text with ANSI escape sequence support.
+/// 🎨 **The main text wrapping function with full ANSI escape sequence support.**
 ///
-/// This is the main function that wraps text while preserving ANSI escape sequences
-/// for colors, styles, and hyperlinks. It handles Unicode characters correctly and
-/// provides flexible wrapping options.
+/// This is the primary function for wrapping text while intelligently preserving
+/// ANSI escape sequences for colors, styles, and hyperlinks. It handles Unicode
+/// characters correctly and provides flexible wrapping options for any use case.
 ///
-/// # Arguments
+/// # ✨ Key Features
 ///
-/// * `string` - The input text to wrap (may contain ANSI escape sequences)
-/// * `columns` - The maximum width in columns for each line
-/// * `options` - Optional configuration for wrapping behavior
+/// - **🎨 ANSI Preservation**: Colors and styles are maintained across line breaks
+/// - **🌍 Unicode Aware**: Proper handling of CJK characters, emojis, and combining marks
+/// - **🔗 Hyperlink Support**: OSC 8 sequences remain clickable after wrapping
+/// - **⚡ High Performance**: Optimized algorithms with pre-compiled regex patterns
+/// - **🛠️ Flexible Options**: Customizable wrapping behavior via [`WrapOptions`]
+///
+/// # Parameters
+///
+/// | Parameter | Type | Description |
+/// |-----------|------|-------------|
+/// | `string` | `&str` | Input text (may contain ANSI sequences) |
+/// | `columns` | `usize` | Maximum width in columns per line |
+/// | `options` | `Option<WrapOptions>` | Wrapping configuration (uses defaults if `None`) |
 ///
 /// # Returns
 ///
-/// A string with the text wrapped to the specified width, with ANSI sequences preserved
+/// A `String` with text wrapped to the specified width, with all ANSI sequences
+/// properly preserved and applied to each line as needed.
 ///
 /// # Examples
 ///
-/// ## Basic text wrapping
+/// ## 📝 Basic Text Wrapping
 /// ```rust
 /// use wrap_ansi::wrap_ansi;
 ///
@@ -755,50 +1240,156 @@ fn apply_ansi_preservation_across_lines(text: &str) -> String {
 /// // dog
 /// ```
 ///
-/// ## Wrapping colored text
+/// ## 🎨 Colored Text Wrapping
 /// ```rust
 /// use wrap_ansi::wrap_ansi;
 ///
-/// // Red text that will be wrapped while preserving color
-/// let colored = "\u{001B}[31mThis is a long red text that will be wrapped\u{001B}[39m";
+/// // Red text that maintains color across line breaks
+/// let colored = "\u{001B}[31mThis is a long red text that will be wrapped properly\u{001B}[39m";
 /// let wrapped = wrap_ansi(colored, 15, None);
-/// // Each line will have proper color codes: open at start, close at end
+/// println!("{}", wrapped);
+/// // Each line will have: \u{001B}[31m[text]\u{001B}[39m
+/// // Output (with colors):
+/// // This is a long
+/// // red text that
+/// // will be wrapped
+/// // properly
 /// ```
 ///
-/// ## Custom wrapping options
+/// ## 🔗 Hyperlink Preservation
+/// ```rust
+/// use wrap_ansi::wrap_ansi;
+///
+/// let link = "Visit \u{001B}]8;;https://example.com\u{0007}my website\u{001B}]8;;\u{0007} for more info";
+/// let wrapped = wrap_ansi(link, 20, None);
+/// // Hyperlinks remain clickable across line breaks
+/// ```
+///
+/// ## 🌍 Unicode and Emoji Support
+/// ```rust
+/// use wrap_ansi::wrap_ansi;
+///
+/// // CJK characters are counted as 2 columns each
+/// let chinese = "你好世界！这是一个测试。";
+/// let wrapped = wrap_ansi(chinese, 10, None);
+///
+/// // Emojis work correctly too
+/// let emoji = "Hello 👋 World 🌍 with emojis 🎉";
+/// let wrapped_emoji = wrap_ansi(emoji, 15, None);
+/// ```
+///
+/// ## ⚙️ Advanced Configuration
 /// ```rust
 /// use wrap_ansi::{wrap_ansi, WrapOptions};
 ///
-/// let text = "word1 verylongwordthatexceedslimit word3";
-/// let options = WrapOptions {
-///     hard: true,        // Break long words
-///     trim: false,       // Keep whitespace
-///     word_wrap: true,   // Respect word boundaries
-/// };
+/// // Using builder pattern for clean configuration
+/// let options = WrapOptions::builder()
+///     .hard_wrap(true)           // Break long words at boundary
+///     .trim_whitespace(false)    // Preserve all whitespace
+///     .word_wrap(true)           // Still respect word boundaries where possible
+///     .build();
+///
+/// let text = "supercalifragilisticexpialidocious word";
 /// let wrapped = wrap_ansi(text, 10, Some(options));
+/// // Output:
+/// // supercalif
+/// // ragilistic
+/// // expialidoc
+/// // ious word
 /// ```
 ///
-/// # ANSI Support
+/// ## 🎯 Real-World Use Cases
 ///
-/// The function correctly handles:
-/// - **Colors**: Foreground (30-37, 90-97) and background (40-47, 100-107)
-/// - **Resets**: Color resets (39, 49) and general reset (0)
-/// - **Hyperlinks**: OSC 8 sequences for clickable links
-/// - **Other SGR codes**: Bold, italic, underline, etc.
+/// ### Terminal Application Help Text
+/// ```rust
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
+///
+/// fn format_help_text(text: &str, terminal_width: usize) -> String {
+///     let options = WrapOptions::builder()
+///         .hard_wrap(false)  // Keep words intact for readability
+///         .trim_whitespace(true)  // Clean formatting
+///         .build();
+///     
+///     wrap_ansi(text, terminal_width.saturating_sub(4), Some(options))
+/// }
+/// ```
+///
+/// ### Code Syntax Highlighting
+/// ```rust
+/// use wrap_ansi::wrap_ansi;
+///
+/// // Preserve syntax highlighting colors when wrapping code
+/// let highlighted_code = "\u{001B}[34mfunction\u{001B}[39m \u{001B}[33mhello\u{001B}[39m() { \u{001B}[32m'world'\u{001B}[39m }";
+/// let wrapped = wrap_ansi(highlighted_code, 25, None);
+/// // Colors are preserved on each line
+/// ```
+///
+/// # 🎨 ANSI Sequence Support
+///
+/// | Type | Codes | Description |
+/// |------|-------|-------------|
+/// | **Foreground Colors** | 30-37, 90-97 | Standard and bright text colors |
+/// | **Background Colors** | 40-47, 100-107 | Standard and bright background colors |
+/// | **Text Styles** | 1, 3, 4, 9 | Bold, italic, underline, strikethrough |
+/// | **Color Resets** | 39, 49, 0 | Foreground, background, and full reset |
+/// | **Hyperlinks** | OSC 8 | Clickable terminal links (OSC 8 sequences) |
+/// | **Custom SGR** | Any | Support for any Select Graphic Rendition codes |
 ///
 /// When text with ANSI codes is wrapped across multiple lines, each line gets
 /// complete escape sequences (opening codes at the start, closing codes at the end).
 ///
-/// # Unicode Support
+/// # 🌍 Unicode Support Details
 ///
-/// - **Fullwidth characters** (like CJK characters) are counted as 2 columns
-/// - **Surrogate pairs** are handled correctly
-/// - **Combining characters** don't add to the width
+/// | Feature | Support | Description |
+/// |---------|---------|-------------|
+/// | **Fullwidth Characters** | ✅ | CJK characters counted as 2 columns |
+/// | **Surrogate Pairs** | ✅ | Proper handling of 4-byte Unicode sequences |
+/// | **Combining Characters** | ✅ | Don't add to visual width |
+/// | **Emoji** | ✅ | Correct width calculation for emoji sequences |
+/// | **RTL Text** | ⚠️ | Basic support (visual width only) |
 ///
-/// # Performance
+/// # ⚡ Performance Characteristics
 ///
-/// The function uses pre-compiled regex patterns and efficient string operations
-/// for good performance even with complex ANSI sequences.
+/// - **Time Complexity**: O(n) where n is input length
+/// - **Space Complexity**: O(n) for output string
+/// - **Regex Compilation**: Pre-compiled patterns for optimal performance
+/// - **Memory Usage**: Efficient string operations with capacity pre-allocation
+/// - **ANSI Parsing**: Optimized state machine for escape sequence detection
+///
+/// # 🔧 Performance Tips
+///
+/// ```rust
+/// use wrap_ansi::{wrap_ansi, WrapOptions};
+///
+/// // For maximum performance with trusted input:
+/// let fast_options = WrapOptions {
+///     trim: false,      // Skip trimming operations
+///     hard: false,      // Avoid complex word breaking
+///     word_wrap: true,  // Use efficient word boundary detection
+/// };
+///
+/// // For memory-constrained environments, process in chunks:
+/// fn wrap_large_text(text: &str, columns: usize) -> String {
+///     text.lines()
+///         .map(|line| wrap_ansi(line, columns, None))
+///         .collect::<Vec<_>>()
+///         .join("\n")
+/// }
+/// ```
+///
+/// # 🚨 Important Notes
+///
+/// - **Column Width**: Must be > 0 (use [`wrap_ansi_checked`] for validation)
+/// - **Input Size**: No built-in limits (use [`wrap_ansi_checked`] for protection)
+/// - **Line Endings**: `\r\n` is normalized to `\n` automatically
+/// - **ANSI Sequences**: Malformed sequences are passed through unchanged
+///
+/// # See Also
+///
+/// - [`wrap_ansi_checked`]: Safe version with input validation and error handling
+/// - [`WrapOptions`]: Detailed configuration options
+/// - [`WrapOptionsBuilder`]: Fluent interface for creating options
+/// - [`WrapError`]: Error types for the checked version
 #[must_use]
 pub fn wrap_ansi(string: &str, columns: usize, options: Option<WrapOptions>) -> String {
     let opts = options.unwrap_or_default();

@@ -2,6 +2,15 @@
 name = "wrap-ansi"
 version = "0.1.0"
 edition = "2024"
+description = "A high-performance, Unicode-aware Rust library for intelligently wrapping text while preserving ANSI escape sequences, colors, styles, and hyperlinks"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sabry-awad97/wrap-ansi"
+readme = "README.md"
+keywords = ["ansi", "terminal", "text", "wrapping", "cli"]
+categories = ["command-line-utilities", "text-processing", "development-tools"]
+authors = ["Sabry Awad <dr.sabry1997@gmail.com>"]
+homepage = "https://github.com/sabry-awad97/wrap-ansi"
+documentation = "https://docs.rs/wrap-ansi"
 
 [dependencies]
 ansi-escape-sequences = "0.1.0"
@@ -10,3 +19,11 @@ string-width = "0.1.0"
 thiserror = "2.0.16"
 
 [dev-dependencies]
+# Add any test-specific dependencies here if needed
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[badges]
+maintenance = { status = "actively-developed" }
